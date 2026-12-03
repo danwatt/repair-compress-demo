@@ -86,7 +86,7 @@ button.wide { letter-spacing: .08em; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
 
   <p class="eyebrow">US 4,982,181 · US 5,153,831</p>
   <h1>The curved font, and a reader to show it</h1>
@@ -124,7 +124,7 @@ button.wide { letter-spacing: .08em; }
       <div class="markings brand"><span>Electronic King James Bible</span><span>FIG. 4</span></div>
       <div class="lcd-frame">
         <div class="lcd">
-          <canvas id="screen"></canvas>
+          <canvas id="screen" role="img" aria-label="LCD screen"></canvas>
           <div class="glow"></div>
         </div>
       </div>
@@ -162,7 +162,7 @@ button.wide { letter-spacing: .08em; }
 
     <div class="mag-grid">
       <div class="mag-panel">
-        <canvas id="mag"></canvas>
+        <canvas id="mag" role="img" aria-label="Magnified glyph"></canvas>
         <div class="mag-controls">
           <input id="mag-char" type="text" maxlength="1" value="g" aria-label="character to magnify">
           <label><input type="checkbox" id="mag-curve" checked> curve</label>
@@ -201,7 +201,7 @@ button.wide { letter-spacing: .08em; }
     </div>
   </section>
 
-</div>
+</main>
 
 <script src="nav.js"></script>
 <script src="lcd-font.js"></script>
@@ -347,9 +347,17 @@ button.wide { letter-spacing: .08em; }
     return { u, w, h };
   }
 
+  // The glass is a canvas, so a screen reader gets its text from here. Set
+  // only on change: render runs on every cursor blink.
+  function labelScreen(canvas, lines) {
+    const text = "LCD screen: " + (lines.map((l) => l.trim()).filter(Boolean).join(" / ") || "blank");
+    if (canvas.getAttribute("aria-label") !== text) canvas.setAttribute("aria-label", text);
+  }
+
   function render() {
     const { u, w, h } = layout();
     cx.clearRect(0, 0, w, h);
+    labelScreen(cv, Array.from({ length: ROWS }, (_, row) => state.lines[state.top + row] || ""));
 
     const s = LcdFont.makeS(state.curve ? LcdFont.AMP : 0);
     const padX = u * 0.5, padY = u * 1;
@@ -411,6 +419,8 @@ button.wide { letter-spacing: .08em; }
     const curve = $("mag-curve").checked;
     const showTrace = $("mag-trace").checked;
     const showGrid = $("mag-grid").checked;
+    mg.setAttribute("aria-label", `The character "${ch}" magnified to its 8 by 5 pixel matrix, ` +
+      (curve ? "with the patent's curved pixels" : "on a square grid"));
 
     const cssW = mg.parentElement.clientWidth;
     const u = Math.max(10, Math.min(46, Math.floor((cssW - 40) / GW)));

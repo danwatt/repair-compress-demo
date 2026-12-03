@@ -18,59 +18,83 @@
 /* Tokens ------------------------------------------------------------------ */
 
 :root {
+  /* Two themes, one declaration each. Every themed colour is
+     light-dark(LIGHT, DARK): it resolves against the color-scheme of the
+     element that uses it, so the page follows the reader's system setting,
+     [data-theme] on <html> pins one (nav.js writes it), and the emulated
+     device pins dark for everything inside it, whatever the page is. */
+  color-scheme: light dark;
+
   /* Surfaces and ink. Two surfaces only: the ground everything sits on, and
      the panel that lifts a region off it, separated by a one-pixel rule. */
-  --ground: #0a0e1a;
-  --panel: #121a2e;
-  --ink: #f2f4fa;
-  --ink-soft: #8b96b3;
-  --rule: #253253;
+  --ground: light-dark(#f4f6fb, #0a0e1a);
+  --panel: light-dark(#ffffff, #121a2e);
+  --ink: light-dark(#131829, #f2f4fa);
+  --ink-soft: light-dark(#4f5975, #8b96b3);
+  --rule: light-dark(#cfd7e6, #253253);
+  /* A field's edge: stronger than a hairline, so an input reads as an input
+     (3:1 against the surface it sits on, WCAG 1.4.11). */
+  --field-rule: light-dark(#858fa6, #56668e);
 
-  /* The blue ramp, dark to light. --dmg-4 is the reading blue for figures,
-     links, and headings; --dmg-3 labels; --dmg-2 and --dmg-1 are fills. */
-  --dmg-1: #163262;
-  --dmg-2: #2a5aa8;
-  --dmg-3: #3d7fd9;
-  --dmg-4: #5b9dff;
+  /* The blue ramp, quiet to loud. --dmg-4 is the reading blue for figures,
+     links, and headings; --dmg-3 labels; --dmg-2 and --dmg-1 are fills, and
+     --dmg-1 is also the hover and selection tint. In light the ramp runs the
+     other way in lightness, so "loud" still means most contrast. */
+  --dmg-1: light-dark(#e4edfb, #163262);
+  --dmg-2: light-dark(#6f9be0, #2a5aa8);
+  --dmg-3: light-dark(#2a62b8, #3d7fd9);
+  --dmg-4: light-dark(#1554c0, #5b9dff);
 
   /* One accent, used for the thing the reader is meant to act on or look at:
      the current tab, the focus ring, the primary button, the number that
-     carries the point. --hot-soft is its hover. */
-  --hot: #e8b923;
-  --hot-soft: #f6d878;
+     carries the point. --hot is the accent as text and line; --hot-fill is
+     the accent as a surface (primary and toggled buttons, sliders, checkboxes,
+     tags), always with --on-hot text. In dark they are one gold. In light,
+     gold dark enough to read as text turns olive as a fill, so the fill stays
+     the bright gold and the text darkens toward amber instead.
+     --hot-soft is the fill's hover. */
+  --hot: light-dark(#9a5c00, #e8b923);
+  --hot-fill: light-dark(#f0b429, #e8b923);
+  --hot-soft: light-dark(#f7cb55, #f6d878);
+  --on-hot: #0a0e1a;
 
   /* Status. --warn is a cost going the wrong way, --good a result that holds. */
-  --warn: #ffb454;
-  --good: #008a63;
-  --pink: #ff6b9a;
+  --warn: light-dark(#a35400, #ffb454);
+  --good: light-dark(#00704f, #20b486);
+  --pink: light-dark(#c22a5c, #ff6b9a);
+
+  /* Text set on a filled segment or tag. */
+  --on-fill: #ffffff;
 
   /* Meaning colours: one hue per kind of thing in an encoded stream, so a cell
      in a strip, its legend swatch, and its row in a table all agree. RPR1
      escapes/words/rules, then YLK1's entry kinds, then the markers both use. */
-  --sym-esc: #ffb454;
-  --sym-word: #008a63;
-  --sym-rule: #163262;
-  --sym-direct: #35406b;
-  --sym-delta: #2a5aa8;
-  --sym-terminal: #008a63;
-  --sym-shortcut: #ffb454;
-  --chain: #e8b923;
-  --chapter-marker: #f6d878;
-  --verse-marker: #ff6b9a;
+  --sym-esc: light-dark(#c8790e, #ffb454);
+  --sym-word: light-dark(#00704f, #008a63);
+  --sym-rule: light-dark(#7fa6e4, #163262);
+  --sym-direct: light-dark(#aeb6cf, #35406b);
+  --sym-delta: light-dark(#3f78d0, #2a5aa8);
+  --sym-terminal: light-dark(#00704f, #008a63);
+  --sym-shortcut: light-dark(#c8790e, #ffb454);
+  --chain: light-dark(#8a6408, #e8b923);
+  --chapter-marker: light-dark(#c4920f, #f6d878);
+  --verse-marker: light-dark(#c22a5c, #ff6b9a);
   /* Ramp ends. A cell's tone within its hue carries how much it encodes, so
-     each ramp runs from a ground-mixed low to a white-mixed high. */
+     each ramp runs from a ground-mixed low to a high mixed toward the far end
+     of the scale: white on the dark ground, black on the light one. */
+  --ramp-top: light-dark(#000000, #ffffff);
   --sym-esc-lo: color-mix(in oklab, var(--sym-esc) 62%, var(--ground));
-  --sym-esc-hi: color-mix(in oklab, var(--sym-esc) 55%, #ffffff);
+  --sym-esc-hi: color-mix(in oklab, var(--sym-esc) 55%, var(--ramp-top));
   --sym-rule-lo: color-mix(in oklab, var(--sym-rule) 62%, var(--ground));
-  --sym-rule-hi: color-mix(in oklab, var(--sym-rule) 55%, #ffffff);
+  --sym-rule-hi: color-mix(in oklab, var(--sym-rule) 55%, var(--ramp-top));
   --sym-delta-lo: color-mix(in oklab, var(--sym-delta) 70%, var(--ground));
-  --sym-delta-hi: color-mix(in oklab, var(--dmg-4) 78%, #ffffff);
+  --sym-delta-hi: color-mix(in oklab, var(--dmg-4) 78%, var(--ramp-top));
 
   /* Hardware. The emulated Franklin unit: grey-green glass in a dark case. */
   --lcd: #b9c6a8;
   --lcd-well: #aebc9c;
   --lcd-ink: #232a1c;
-  --lcd-dim: #7b8a68;          /* an unlit / printed label */
+  --lcd-dim: #58664c;          /* an unlit / printed label, 3.4:1 on the glass */
   --case: #1c2331;
   --case-face: #222a3b;
   --case-edge: #2c3547;
@@ -80,21 +104,23 @@
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --pixel: "Silkscreen", "IBM Plex Mono", monospace;
 
-  /* Type scale. Eight sizes, bottom to top, plus the page title's clamp. */
-  --fs-nano: 9px;              /* a caption inside a swatch */
-  --fs-micro: 10px;            /* uppercase keys, legends inside bars */
-  --fs-fine: 11px;             /* legends, notes, footers, hints */
-  --fs-small: 12px;            /* buttons, tables, secondary body */
-  --fs-field: 13px;            /* what the reader types into */
-  --fs-base: 14px;             /* body */
-  --fs-lead: 15px;             /* a verse, a query, a headline figure's unit */
-  --fs-figure: 19px;           /* a statistic */
-  --fs-title: clamp(20px, 4.4vw, 34px);
+  /* Type scale. Eight sizes, bottom to top, plus the page title's clamp.
+     Set a step or two above where the pages started (body was 14px): the
+     mono runs wide, and most of what a reader compares is in the small sizes. */
+  --fs-nano: 10px;             /* a caption inside a swatch */
+  --fs-micro: 12px;            /* uppercase keys, legends inside bars */
+  --fs-fine: 13px;             /* legends, notes, footers, hints */
+  --fs-small: 14px;            /* buttons, tables, secondary body */
+  --fs-field: 15px;            /* what the reader types into */
+  --fs-base: 16px;             /* body */
+  --fs-lead: 17px;             /* a verse, a query, a headline figure's unit */
+  --fs-figure: 22px;           /* a statistic */
+  --fs-title: clamp(22px, 4.8vw, 38px);
 
   /* Metrics. The page is one column; panels and fields share one radius, the
      device chrome a larger one. */
   --wrap: 1120px;
-  --measure: 66ch;             /* the text measure for running prose */
+  --measure: 70ch;             /* the text measure for running prose */
   --radius: 2px;
   --radius-lg: 4px;
   --radius-device: 18px;
@@ -109,6 +135,11 @@
   --cell-h: 16px;              /* a stream strip's cell */
   --marker-w: 2px;             /* the structure marker under a cell */
 }
+
+/* A pinned theme. nav.js sets this from the toggle; without it the page
+   follows prefers-color-scheme. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 /* Base -------------------------------------------------------------------- */
 
@@ -164,8 +195,10 @@ section { margin-top: var(--section-gap); }
 /* Two codecs side by side. */
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
 @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+.two > *, .grid > * { min-width: 0; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--panel-pad); }
+.actions button { padding-inline: 12px; }
 
 /* The tab bar ------------------------------------------------------------- */
 /* nav.js builds the markup; the look lives here with everything else. */
@@ -207,6 +240,30 @@ section { margin-top: var(--section-gap); }
   cursor: default;
 }
 .tabs a[aria-current="page"] .label { color: var(--hot); }
+/* Dark | Light, at the far end of the tab bar. */
+.theme-switch {
+  display: flex;
+  align-self: center;
+  margin: 0 0 6px auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.theme-switch button {
+  font-family: var(--pixel);
+  font-size: var(--fs-micro);
+  font-weight: 400;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ground);
+  color: var(--ink-soft);
+}
+.theme-switch button + button { border-left: 1px solid var(--rule); }
+.theme-switch button:hover { background: var(--panel); color: var(--dmg-4); }
+.theme-switch button[aria-pressed="true"] { background: var(--panel); color: var(--hot); cursor: default; }
 @media (max-width: 620px) {
   .tabs a .note { display: none; }
 }
@@ -238,7 +295,7 @@ h1 {
 .prose p { margin: 0 0 12px; }
 .thesis a, .prose a { color: var(--hot); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .thesis b, .prose b { color: var(--ink); font-weight: 500; }
-.thesis code, .prose code { color: var(--hot); font-size: 12.5px; }
+.thesis code, .prose code { color: var(--hot); font-size: .9em; }
 
 /* A numbered step in the argument, with an aside pushed to the right. */
 .stage-label {
@@ -325,9 +382,9 @@ button {
   color: var(--dmg-4);
 }
 button:hover { background: var(--dmg-1); }
-button.primary { background: var(--hot); border-color: var(--hot); color: var(--ground); }
-button.primary:hover { background: var(--hot-soft); }
-button.on { background: var(--hot); border-color: var(--hot); color: var(--ground); }
+button.primary { background: var(--hot-fill); border-color: var(--hot-fill); color: var(--on-hot); }
+button.primary:hover { background: var(--hot-soft); border-color: var(--hot-soft); }
+button.on { background: var(--hot-fill); border-color: var(--hot-fill); color: var(--on-hot); }
 button.quiet { border-color: var(--rule); color: var(--ink-soft); }
 button.quiet:hover { border-color: var(--hot); color: var(--hot); background: var(--ground); }
 button.small { padding: 5px 9px; }
@@ -339,7 +396,7 @@ input[type=search],
 input[type=text],
 select {
   padding: 5px 6px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--field-rule);
   background: var(--ground);
   color: var(--ink);
   font-family: var(--mono);
@@ -352,7 +409,7 @@ textarea {
   min-height: 190px;
   resize: vertical;
   padding: 12px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--field-rule);
   background: var(--panel);
   color: var(--ink);
   font-family: var(--mono);
@@ -361,7 +418,7 @@ textarea {
   border-radius: var(--radius);
 }
 
-input[type=range], input[type=checkbox] { accent-color: var(--hot); }
+input[type=range], input[type=checkbox] { accent-color: var(--hot-fill); }
 
 /* One knob in a control panel: a label, a row of inputs, a note under it. */
 .knob { margin-bottom: 16px; }
@@ -421,12 +478,12 @@ input[type=range], input[type=checkbox] { accent-color: var(--hot); }
   padding: 1px 6px;
   border-radius: var(--radius);
   font-size: var(--fs-micro);
-  color: #fff;
+  color: var(--on-fill);
   letter-spacing: .04em;
 }
-.tag.suffix { background: var(--hot); color: var(--ground); }
-.tag.word { background: var(--dmg-3); }
-.tag.rule { background: var(--dmg-2); color: var(--dmg-4); }
+.tag.suffix { background: var(--hot-fill); color: var(--on-hot); }
+.tag.word { background: light-dark(var(--dmg-3), var(--dmg-2)); }
+.tag.rule { background: var(--dmg-1); color: var(--dmg-4); }
 
 /* Data -------------------------------------------------------------------- */
 
@@ -478,7 +535,9 @@ td.word { color: var(--dmg-4); }
 }
 .bar div {
   display: flex; align-items: center; justify-content: center;
-  font-size: var(--fs-micro); color: #fff; min-width: 0; overflow: hidden;
+  font-size: var(--fs-micro); color: var(--on-fill); min-width: 0; overflow: hidden;
+  /* A halo so a label still reads on the paler fills. */
+  text-shadow: 0 0 3px #000000b0;
 }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: var(--fs-fine); }
 .legend span { display: flex; align-items: center; gap: 6px; color: var(--ink-soft); }
@@ -514,6 +573,8 @@ td.word { color: var(--dmg-4); }
 /* The emulated unit: a moulded case, a well, and glass lit from the top. */
 
 .device {
+  color-scheme: dark;          /* a plastic case does not change with the page */
+  color: var(--ink);
   background: linear-gradient(180deg, var(--case-face), var(--case));
   border: 1px solid var(--case-edge);
   border-radius: var(--radius-device);
