@@ -77,7 +77,7 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
 
   <p class="eyebrow">US 5,153,831 · US 4,982,181</p>
   <h1>The whole machine</h1>
@@ -101,7 +101,7 @@
       <div class="lcd-frame">
         <div class="lcd" id="lcd">
           <input id="kbd" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="entry line">
-          <canvas id="entry"></canvas>
+          <canvas id="entry" role="img" aria-label="LCD screen"></canvas>
 
           <div class="books" id="books"><!-- built by script --></div>
 
@@ -148,7 +148,7 @@
     </p>
   </section>
 
-</div>
+</main>
 
 <script src="nav.js"></script>
 <script src="lcd-font.js"></script>
@@ -545,6 +545,13 @@
     return { u, w, h };
   }
 
+  // The glass is a canvas, so a screen reader gets its text from here. Set
+  // only on change: render runs on every cursor blink.
+  function labelScreen(canvas, lines) {
+    const text = "LCD screen: " + (lines.map((l) => l.trim()).filter(Boolean).join(" / ") || "blank");
+    if (canvas.getAttribute("aria-label") !== text) canvas.setAttribute("aria-label", text);
+  }
+
   function render() {
     const { u, w, h } = layout();
     cx.clearRect(0, 0, w, h);
@@ -554,6 +561,7 @@
 
     if (state.mode === "read") {
       const view = state.read.lines.slice(state.read.top, state.read.top + READ_ROWS);
+      labelScreen(cv, view);
       view.forEach((line, r) => {
         const y = padY + r * CH * u;
         const marked = state.read.highlights[state.read.top + r];
@@ -578,6 +586,7 @@
     if (state.mode === "expanding") {
       const E = state.expand;
       const term = E.animated[E.ai];
+      labelScreen(cv, [E.query, E.wi >= 0 ? "expanding to " + (term.words[E.wi] || "") : ""]);
       LcdFont.drawText(cx, E.query.slice(0, COLS), padX, padY, u, { s, ink });
       // an up-arrow under the mark of the term being expanded
       const col = Math.min(term.col, COLS - 1);
@@ -602,6 +611,7 @@
         out.push("> " + state.books[b].toUpperCase());
         out.push((R.sel + 1) + "/" + nb + "    " + hc + (hc === 1 ? " HIT" : " HITS") + "    < > ENTER");
       }
+      labelScreen(cv, out.slice(0, READ_ROWS));
       out.slice(0, READ_ROWS).forEach((line, r) => {
         LcdFont.drawText(cx, line, padX, padY + r * CH * u, u, { s, ink });
       });
@@ -609,6 +619,7 @@
     }
 
     const lines = wrapEntry(state.entry);
+    labelScreen(cv, lines);
     lines.forEach((line, r) => {
       LcdFont.drawText(cx, line, padX, padY + r * CH * u, u, { s, ink });
     });

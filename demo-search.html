@@ -59,7 +59,7 @@ th, td { white-space: nowrap; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
 
 <p class="eyebrow">RPR1 · YLK1 · query path</p>
 <h1>Searching both codecs</h1>
@@ -161,7 +161,7 @@ th, td { white-space: nowrap; }
   <a href="demo-verse.html">Finding John 3:16</a> ·
   YLK1 after <a href="https://patents.google.com/patent/US5153831A/en">US 5,153,831</a>
 </footer>
-</div>
+</main>
 
 <script src="nav.js"></script>
 <script src="repair-codec.js"></script>
@@ -628,14 +628,14 @@ th, td { white-space: nowrap; }
     const rprParts = [
       { label: "rule table", bytes: rprResult.cost.rules, color: "var(--dmg-3)" },
       { label: "stream", bytes: rprResult.cost.stream, color: "var(--dmg-2)" },
-      { label: "word list", bytes: rprLexBytes, color: "var(--good)" },
+      { label: "word list", bytes: rprLexBytes, color: "var(--sym-word)" },
       { label: "thesaurus", bytes: thesaurusBytes.rpr, color: "var(--warn)" },
     ];
     const rprTotal = rprParts.reduce((n, p) => n + p.bytes, 0);
 
     const ylkParts = [
-      { label: "word list", bytes: ylkResult.cost.lexicon, color: "var(--good)" },
-      { label: "first-occurrence", bytes: ylkResult.cost.firstOccurrence, color: "var(--hot)" },
+      { label: "word list", bytes: ylkResult.cost.lexicon, color: "var(--sym-word)" },
+      { label: "first-occurrence", bytes: ylkResult.cost.firstOccurrence, color: "var(--hot-fill)" },
       { label: "chains", bytes: ylkResult.cost.postings, color: "var(--pink)" },
       { label: "verse resolution", bytes: ylkResult.cost.resolution, color: "var(--dmg-2)" },
       { label: "thesaurus", bytes: thesaurusBytes.ylk, color: "var(--warn)" },
@@ -732,18 +732,18 @@ th, td { white-space: nowrap; }
 
     // RPR1: the rule table and the stream, both end to end.
     svg.push(`<text x="0" y="16" fill="var(--ink-soft)" font-size="11" font-family="monospace">RPR1 — reads ${kb(state.totals.rpr)} of ${fmt(rpr.offsets.total)}</text>`);
-    svg.push(band(24, 0, rpr.offsets.escapeTable, "var(--good)", "word list", 0.45));
-    svg.push(band(24, rpr.offsets.lexicon, rpr.offsets.lexicon + rpr.lexWalk, "var(--good)", "word-list walk", 0.95));
+    svg.push(band(24, 0, rpr.offsets.escapeTable, "var(--sym-word)", "word list", 0.45));
+    svg.push(band(24, rpr.offsets.lexicon, rpr.offsets.lexicon + rpr.lexWalk, "var(--sym-word)", "word-list walk", 0.95));
     svg.push(band(24, rpr.offsets.rules, rpr.offsets.anchors, "var(--dmg-3)", "rule table, read end to end", 0.95));
-    svg.push(band(24, rpr.offsets.anchors, rpr.offsets.stream, "var(--hot)", "anchor table", 0.5));
+    svg.push(band(24, rpr.offsets.anchors, rpr.offsets.stream, "var(--hot-fill)", "anchor table", 0.5));
     svg.push(band(24, rpr.offsets.stream, rpr.offsets.total, "var(--pink)", "stream, read end to end", 0.95));
 
     // YLK1: the word list to the query's rows, then scattered chain entries.
     const streamStart = ylk.container.streamStart;
     svg.push(`<text x="0" y="112" fill="var(--ink-soft)" font-size="11" font-family="monospace">YLK1 — reads ${kb(state.totals.ylk)} of ${fmt(ylk.sizes.total)}</text>`);
-    svg.push(band(120, 0, ylk.sizes.header + ylk.sizes.directTable + ylk.sizes.lexicon, "var(--good)", "word list", 0.45));
-    svg.push(band(120, ylk.sizes.header + ylk.sizes.directTable, ylk.sizes.header + ylk.sizes.directTable + ylkResult.cost.lexicon, "var(--good)", "word-list walk", 0.95));
-    svg.push(band(120, streamStart - ylk.sizes.anchors, streamStart, "var(--hot)", "anchor table", 0.9));
+    svg.push(band(120, 0, ylk.sizes.header + ylk.sizes.directTable + ylk.sizes.lexicon, "var(--sym-word)", "word list", 0.45));
+    svg.push(band(120, ylk.sizes.header + ylk.sizes.directTable, ylk.sizes.header + ylk.sizes.directTable + ylkResult.cost.lexicon, "var(--sym-word)", "word-list walk", 0.95));
+    svg.push(band(120, streamStart - ylk.sizes.anchors, streamStart, "var(--hot-fill)", "anchor table", 0.9));
     svg.push(band(120, streamStart, ylk.sizes.total, "var(--dmg-2)", "stream", 0.35));
     for (const span of ylkResult.cost.spans) {
       const from = streamStart + Math.floor(ylk.bitAt[span.from] / 8);
@@ -760,9 +760,9 @@ th, td { white-space: nowrap; }
     $("map").innerHTML = svg.join("");
 
     $("map-legend").innerHTML = [
-      ["var(--good)", "word list"],
+      ["var(--sym-word)", "word list"],
       ["var(--dmg-3)", "rule table"],
-      ["var(--hot)", "anchor table"],
+      ["var(--hot-fill)", "anchor table"],
       ["var(--dmg-4)", "scanned to name a verse"],
       ["var(--pink)", "read for this query"],
     ].map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join("");

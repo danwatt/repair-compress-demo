@@ -103,10 +103,10 @@ th, td { padding: 5px 8px 5px 0; }
   display: inline-flex; flex-direction: column; justify-content: center; min-height: 38px;
   padding: 4px 8px; border-radius: var(--radius); overflow-wrap: anywhere;
 }
-.lexicon-piece small { color: inherit; opacity: .78; font-size: var(--fs-nano); }
-.lexicon-piece.shared { background: var(--dmg-3); color: var(--ink); }
-.lexicon-piece.literal { background: var(--sym-word); color: var(--ink); }
-.lexicon-piece.suffix { background: var(--hot); color: var(--ground); }
+.lexicon-piece small { color: inherit; font-size: var(--fs-nano); }
+.lexicon-piece.shared { background: light-dark(var(--dmg-3), var(--dmg-2)); color: var(--on-fill); }
+.lexicon-piece.literal { background: var(--sym-word); color: var(--on-fill); }
+.lexicon-piece.suffix { background: var(--hot-fill); color: var(--on-hot); }
 .lexicon-piece.header { background: var(--dmg-1); color: var(--dmg-4); }
 .lexicon-piece.dropped {
   background: var(--ground); color: var(--ink-soft); text-decoration: line-through;
@@ -126,10 +126,13 @@ th, td { padding: 5px 8px 5px 0; }
   .lexicon-step { grid-template-columns: 1fr; gap: 5px; }
   .lexicon-piece { min-height: 34px; }
 }
+/* Stack the knobs under the input a little early, so the input's
+   buttons keep one row. */
+@media (max-width: 1000px) { .grid:has(#input) { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <p class="eyebrow">RPR1 · Re-Pair word codec</p>
   <h1>Compression lab</h1>
   <p class="thesis">
@@ -147,12 +150,12 @@ th, td { padding: 5px 8px 5px 0; }
       <span class="hint" id="input-size">0 bytes</span></div>
     <div class="grid">
       <div>
-        <textarea id="input" spellcheck="false" placeholder="Paste text here."></textarea>
+        <textarea id="input" spellcheck="false" placeholder="Paste text here." aria-label="Text to compress"></textarea>
         <div class="actions">
           <button class="primary" id="run">Compress</button>
-          <button id="sample-kjv">Load Genesis 1</button>
-          <button id="sample-repeat">Load repetitive text</button>
-          <button id="sample-full-kjv">Load full KJV</button>
+          <button id="sample-kjv" title="Load Genesis 1">Load Gen 1</button>
+          <button id="sample-repeat" title="Load a short, highly repetitive sample">Repetitive text</button>
+          <button id="sample-full-kjv" title="Load the full King James text">Load KJV</button>
           <button id="download" disabled>Download .rpr1</button>
         </div>
       </div>
@@ -161,7 +164,7 @@ th, td { padding: 5px 8px 5px 0; }
           <label for="n">Single-byte codes — N</label>
           <div class="row">
             <input type="range" id="n" min="0" max="255" value="85">
-            <input type="number" id="n-num" min="0" max="255" value="85">
+            <input type="number" id="n-num" min="0" max="255" value="85" aria-label="Single-byte codes, N">
           </div>
           <p class="note">Each reserved byte removes 256 addresses from the two-byte space.</p>
         </div>
@@ -213,7 +216,7 @@ th, td { padding: 5px 8px 5px 0; }
       <button type="button" id="stream-prev" aria-label="Show previous stream page">←</button>
       <label class="position">Start byte
         <input type="range" id="stream-position" min="0" max="0" value="0" step="1">
-        <input type="number" id="stream-position-num" min="0" max="0" value="0" step="1">
+        <input type="number" id="stream-position-num" min="0" max="0" value="0" step="1" aria-label="Start byte">
       </label>
       <button type="button" id="stream-next" aria-label="Show next stream page">→</button>
       <label>Bytes shown
@@ -248,7 +251,7 @@ th, td { padding: 5px 8px 5px 0; }
       <button type="button" id="lexicon-prev" aria-label="Show previous lexicon entry">←</button>
       <label>Entry
         <input type="range" id="lexicon-position" min="0" max="0" value="0" step="1">
-        <input type="number" id="lexicon-position-num" min="0" max="0" value="0" step="1">
+        <input type="number" id="lexicon-position-num" min="0" max="0" value="0" step="1" aria-label="Lexicon entry">
       </label>
       <button type="button" id="lexicon-next" aria-label="Show next lexicon entry">→</button>
     </div>
@@ -278,7 +281,7 @@ th, td { padding: 5px 8px 5px 0; }
     <a href="demo-verse.html">how a verse is found</a> and
     <a href="demo-search.html">what a search costs</a>.
   </footer>
-</div>
+</main>
 
 <dialog class="stream-modal" id="stream-modal" aria-labelledby="stream-modal-title">
   <div class="stream-modal-inner">
@@ -403,7 +406,7 @@ And God said, Let there be lights in the firmament of the heaven to divide the d
       { key: "suffixTable", label: "Suffix table", color: "var(--hot-soft)", bytes: z.suffixTable },
       { key: "rules", label: "Rules", color: "var(--dmg-3)", bytes: z.rules },
       { key: "escapeTable", label: "Escape table", color: "var(--dmg-2)", bytes: z.escapeTable },
-      { key: "stream", label: "Stream", color: "var(--hot)", bytes: z.stream },
+      { key: "stream", label: "Stream", color: "var(--hot-fill)", bytes: z.stream },
       { key: "anchors", label: "Book table", color: "var(--dmg-1)", bytes: z.anchors },
       { key: "thesaurus", label: "Thesaurus", color: "var(--warn)", bytes: z.thesaurus },
       { key: "header", label: "Header", color: "var(--ink-soft)", bytes: z.header },

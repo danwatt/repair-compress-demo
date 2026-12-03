@@ -52,7 +52,7 @@ th, td { padding: 5px 8px 5px 0; }
 .cell.k-terminal { background: var(--sym-terminal); }
 .cell.k-shortcut { background: var(--sym-shortcut); }
 .cell.in-chain { outline: 2px solid var(--chain); outline-offset: 1px; z-index: 2; }
-.cell.chain-head { outline: 2px solid #fff; outline-offset: 1px; z-index: 3; }
+.cell.chain-head { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 3; }
 .cell.chase-trail { filter: brightness(1.5) saturate(1.3); }
 
 .bits { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; }
@@ -80,12 +80,15 @@ th, td { padding: 5px 8px 5px 0; }
 }
 .chase-log .hop { color: var(--ink-soft); }
 .chase-log .hop b { color: var(--dmg-4); font-weight: 500; }
-.chase-log .land { color: var(--sym-terminal); }
+.chase-log .land { color: var(--good); }
 .chase-log .land b { color: var(--hot); }
+/* Stack the knobs under the input a little early, so the input's
+   buttons keep one row. */
+@media (max-width: 1000px) { .grid:has(#input) { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <p class="eyebrow">YLK1 · next-occurrence link codec</p>
   <h1>Link chase lab</h1>
   <p class="thesis">
@@ -109,12 +112,12 @@ th, td { padding: 5px 8px 5px 0; }
       <span class="hint" id="input-size">0 bytes</span></div>
     <div class="grid">
       <div>
-        <textarea id="input" spellcheck="false" placeholder="Paste text here."></textarea>
+        <textarea id="input" spellcheck="false" placeholder="Paste text here." aria-label="Text to encode"></textarea>
         <div class="actions">
           <button class="primary" id="run">Encode</button>
-          <button id="sample-kjv">Load Genesis 1</button>
-          <button id="sample-repeat">Load repetitive text</button>
-          <button id="sample-full-kjv">Load full KJV</button>
+          <button id="sample-kjv" title="Load Genesis 1">Load Gen 1</button>
+          <button id="sample-repeat" title="Load a short, highly repetitive sample">Repetitive text</button>
+          <button id="sample-full-kjv" title="Load the full King James text">Load KJV</button>
           <button id="download" disabled>Download .ylk1</button>
         </div>
       </div>
@@ -123,7 +126,7 @@ th, td { padding: 5px 8px 5px 0; }
           <label for="direct">Direct terms — non-search class</label>
           <div class="row">
             <input type="range" id="direct" min="0" max="512" value="254" step="1">
-            <input type="number" id="direct-num" min="0" max="512" value="254">
+            <input type="number" id="direct-num" min="0" max="512" value="254" aria-label="Direct terms">
           </div>
           <p class="note">
             0 is FIG. 2: every term linked, punctuation included. Above that, FIG. 3 — punctuation
@@ -135,7 +138,7 @@ th, td { padding: 5px 8px 5px 0; }
           <label for="shortcut">Shortcut interval — fourth linking signal</label>
           <div class="row">
             <input type="range" id="shortcut" min="0" max="2000" value="0" step="1">
-            <input type="number" id="shortcut-num" min="0" max="100000" value="0">
+            <input type="number" id="shortcut-num" min="0" max="100000" value="0" aria-label="Shortcut interval">
           </div>
           <p class="note">Every Nth occurrence also carries its lexicon row, capping the read-mode chase. 0 disables it; the patent suggests 1000. The box accepts values past the slider.</p>
         </div>
@@ -143,7 +146,7 @@ th, td { padding: 5px 8px 5px 0; }
           <label for="context">Order-1 context — K</label>
           <div class="row">
             <input type="range" id="context" min="0" max="254" value="0" step="1">
-            <input type="number" id="context-num" min="0" max="254" value="0">
+            <input type="number" id="context-num" min="0" max="254" value="0" aria-label="Order-1 context, K">
           </div>
           <p class="note">
             The K hottest direct terms each get their own code table, chosen by the symbol before.
@@ -185,7 +188,7 @@ th, td { padding: 5px 8px 5px 0; }
       <button type="button" id="strip-prev" aria-label="Previous page">←</button>
       <label class="position">Start term
         <input type="range" id="strip-position" min="0" max="0" value="0" step="1">
-        <input type="number" id="strip-position-num" min="0" max="0" value="0" step="1">
+        <input type="number" id="strip-position-num" min="0" max="0" value="0" step="1" aria-label="Start term">
       </label>
       <button type="button" id="strip-next" aria-label="Next page">→</button>
       <label>Terms shown <input type="number" id="strip-window" min="40" max="4000" value="600" step="40"></label>
@@ -263,7 +266,7 @@ th, td { padding: 5px 8px 5px 0; }
     <a href="demo-search.html">what a search costs</a> in both.
     Everything runs locally; nothing is uploaded.
   </footer>
-</div>
+</main>
 
 <script src="nav.js"></script>
 <script src="repair-codec.js"></script>
@@ -504,7 +507,7 @@ And God said, Let the waters under the heaven be gathered together unto one plac
     stream: "var(--sym-delta)",
     master: "var(--dmg-2)",
     lexicon: "var(--sym-terminal)",
-    firstOccurrence: "var(--hot)",
+    firstOccurrence: "var(--hot-fill)",
     directTable: "var(--sym-direct)",
     codeLengths: "var(--warn)",
     anchors: "var(--dmg-3)",
@@ -559,12 +562,12 @@ And God said, Let the waters under the heaven be gathered together unto one plac
       <div class="legend">${legend}</div>
       <div class="stat-grid">
         <div class="stat"><div class="k">terms</div><div class="v">${fmt(result.termCount)}</div></div>
-        <div class="stat"><div class="k">on a chain</div><div class="v">${fmt(result.linkedCount)}<small style="font-size:12px;color:var(--ink-soft)"> · ${pct(linkedShare)}</small></div></div>
+        <div class="stat"><div class="k">on a chain</div><div class="v">${fmt(result.linkedCount)}<small style="font-size:var(--fs-small);color:var(--ink-soft)"> · ${pct(linkedShare)}</small></div></div>
         <div class="stat"><div class="k">searchable words</div><div class="v">${fmt(container.lexicon.length)}</div></div>
         <div class="stat"><div class="k">direct terms</div><div class="v">${fmt(container.directTerms.length)}</div></div>
         <div class="stat"><div class="k">shortcut signals</div><div class="v">${fmt(result.shortcutCount)}</div></div>
         <div class="stat"><div class="k">code tables</div><div class="v">${fmt(container.streamLengths ? container.streamLengths.length : 0)}</div></div>
-        <div class="stat"><div class="k">embodiment</div><div class="v" style="font-size:15px">${options.directTermCount === 0 ? "FIG. 2" : options.split ? "FIG. 4" : "FIG. 3"}</div></div>
+        <div class="stat"><div class="k">embodiment</div><div class="v" style="font-size:var(--fs-lead)">${options.directTermCount === 0 ? "FIG. 2" : options.split ? "FIG. 4" : "FIG. 3"}</div></div>
       </div>
       <div class="compare">
         <table>
@@ -1083,7 +1086,7 @@ And God said, Let the waters under the heaven be gathered together unto one plac
     kjvPromise.then((text) => {
       $("input").value = text;
       updateInputSize();
-      button.textContent = "Load full KJV";
+      button.textContent = "Load KJV";
       button.disabled = false;
       run();
     }).catch((error) => {

@@ -17,10 +17,12 @@
 
 /* Every table here is short key/value rows; none of them should wrap. */
 th, td { white-space: nowrap; }
+/* On a phone the two book-table panels stack; let their key column wrap. */
+@media (max-width: 480px) { .two th, .two td:not(.num) { white-space: normal; } }
 
 .picker { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
-.picker label { display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-fine); color: var(--ink-soft); }
-.picker select { min-width: 96px; }
+.picker label { display: flex; flex-direction: column; gap: 5px; max-width: 100%; font-size: var(--fs-fine); color: var(--ink-soft); }
+.picker select { min-width: 96px; max-width: 100%; }
 .picker select.book { min-width: 190px; }
 .picker .status { font-size: var(--fs-fine); color: var(--ink-soft); margin-left: auto; }
 
@@ -39,7 +41,7 @@ th, td { white-space: nowrap; }
   font-family: var(--pixel); font-size: var(--fs-nano); color: var(--ground);
   background: var(--dmg-3); border-radius: var(--radius); padding: 2px 5px; flex: 0 0 auto;
 }
-.ylk .step .n { background: var(--hot); }
+.ylk .step .n { background: var(--hot-fill); color: var(--on-hot); }
 .step .title { font-size: var(--fs-small); color: var(--ink); font-weight: 500; }
 .step .body { font-size: var(--fs-small); color: var(--ink-soft); margin-top: 5px; }
 .step .body b { color: var(--ink); font-weight: 500; }
@@ -47,9 +49,10 @@ th, td { white-space: nowrap; }
 
 /* Trace table ------------------------------------------------------------- */
 
-tbody tr { cursor: pointer; }
-tbody tr:hover { background: var(--dmg-1); }
-tbody tr.sel { background: var(--dmg-1); box-shadow: inset 2px 0 0 var(--hot); }
+#trace tr { cursor: pointer; }
+#trace tr:hover { background: var(--dmg-1); }
+#trace tr.sel { background: var(--dmg-1); box-shadow: inset 2px 0 0 var(--hot); }
+#trace tr:focus-visible { outline-offset: -2px; }
 td.marker { color: var(--pink); }
 td.shared { color: var(--ink-soft); }
 .kind-direct { color: var(--ink-soft); }
@@ -64,7 +67,7 @@ td.shared { color: var(--ink-soft); }
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
 
 <p class="eyebrow">RPR1 · YLK1 · read path</p>
 <h1>Finding John 3:16</h1>
@@ -119,7 +122,7 @@ td.shared { color: var(--ink-soft); }
 
 <!-- 03 ------------------------------------------------------------------- -->
 <section>
-<div class="stage-label"><span class="num">03</span> Token by token <span class="hint">click a row for the addresses behind one word</span></div>
+<div class="stage-label"><span class="num">03</span> Token by token <span class="hint">click a row, or arrow through it, for the addresses behind one word</span></div>
 <div class="table-wrap">
   <table>
     <thead>
@@ -137,7 +140,7 @@ td.shared { color: var(--ink-soft); }
     <tbody id="trace"></tbody>
   </table>
 </div>
-<div class="readout" id="readout">Select a word above.</div>
+<div class="readout" id="readout" aria-live="polite">Select a word above.</div>
 </section>
 
 <!-- 04 ------------------------------------------------------------------- -->
@@ -185,7 +188,7 @@ td.shared { color: var(--ink-soft); }
   YLK1 after <a href="https://patents.google.com/patent/US5153831A/en">US 5,153,831</a> ·
   RPR1 after the 1993 Game Boy KJV
 </footer>
-</div>
+</main>
 
 <script src="nav.js"></script>
 <script src="repair-codec.js"></script>
@@ -611,7 +614,7 @@ td.shared { color: var(--ink-soft); }
       const reach = row.chased.kind === "direct" ? "—"
         : `+${fmt(row.chased.reach - row.term)}`;
       const isMarker = MARKERS[row.word] !== undefined;
-      return `<tr data-i="${i}"${state.selection === i ? ' class="sel"' : ""}>
+      return `<tr data-i="${i}" tabindex="-1">
         <td class="num">${fmt(row.term)}</td>
         <td class="${isMarker ? "marker" : "word"}">${escapeHtml(isMarker ? row.word + " " + MARKERS[row.word] : row.word)}</td>
         <td>${streamCell}</td>
@@ -623,8 +626,17 @@ td.shared { color: var(--ink-soft); }
       </tr>`;
     }).join("");
 
+    // One tab stop for the whole table (the selected row); arrows, Home and
+    // End move the selection, and the readout below announces it.
     for (const tr of $("trace").querySelectorAll("tr")) {
       tr.addEventListener("click", () => selectRow(Number(tr.dataset.i)));
+      tr.addEventListener("keydown", (event) => {
+        const i = Number(tr.dataset.i), last = state.rows.length - 1;
+        const next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: last, PageDown: i + 10, PageUp: i - 10 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        selectRow(Math.max(0, Math.min(last, next)), true);
+      });
     }
     selectRow(state.selection !== null && state.selection < rows.length ? state.selection : firstLinkedRow());
   }
@@ -634,10 +646,14 @@ td.shared { color: var(--ink-soft); }
     return i >= 0 ? i : 0;
   }
 
-  function selectRow(index) {
+  function selectRow(index, focus) {
     state.selection = index;
     for (const tr of $("trace").querySelectorAll("tr")) {
-      tr.classList.toggle("sel", Number(tr.dataset.i) === index);
+      const on = Number(tr.dataset.i) === index;
+      tr.classList.toggle("sel", on);
+      if (on) tr.setAttribute("aria-current", "true"); else tr.removeAttribute("aria-current");
+      tr.tabIndex = on ? 0 : -1;
+      if (on && focus) { tr.focus(); tr.scrollIntoView({ block: "nearest" }); }
     }
     const row = state.rows[index];
     if (!row) return;
@@ -713,8 +729,8 @@ td.shared { color: var(--ink-soft); }
 
     const bands = [
       { label: "header + tables", color: "var(--rule)" },
-      { label: "lexicon", color: "var(--good)" },
-      { label: "book table", color: "var(--hot)" },
+      { label: "lexicon", color: "var(--sym-word)" },
+      { label: "book table", color: "var(--hot-fill)" },
       { label: "stream", color: "var(--dmg-2)" },
     ];
 
@@ -733,10 +749,10 @@ td.shared { color: var(--ink-soft); }
     }
 
     const rprSections = [
-      { from: 0, to: rpr.offsets.escapeTable, label: "header, suffix table, lexicon", color: "var(--good)" },
+      { from: 0, to: rpr.offsets.escapeTable, label: "header, suffix table, lexicon", color: "var(--sym-word)" },
       { from: rpr.offsets.escapeTable, to: rpr.offsets.rules, label: "escape table", color: "var(--rule)" },
       { from: rpr.offsets.rules, to: rpr.offsets.anchors, label: "rules", color: "var(--dmg-3)" },
-      { from: rpr.offsets.anchors, to: rpr.offsets.stream, label: "book table", color: "var(--hot)" },
+      { from: rpr.offsets.anchors, to: rpr.offsets.stream, label: "book table", color: "var(--hot-fill)" },
       { from: rpr.offsets.stream, to: rprTotal, label: "stream", color: "var(--dmg-2)" },
     ];
     const ruleMarks = [];
@@ -745,7 +761,7 @@ td.shared { color: var(--ink-soft); }
       for (const id of token.ruleIds) ruleMarks.push(rpr.offsets.rules + (id - rpr.lexiconSize) * 4);
     }
     const rprSpans = [
-      { from: rpr.offsets.anchors, to: rpr.offsets.anchors + 2 * 66, color: "var(--hot)", label: "book table read" },
+      { from: rpr.offsets.anchors, to: rpr.offsets.anchors + 2 * 66, color: "var(--hot-fill)", label: "book table read" },
       {
         from: rpr.offsets.stream + walk.anchor.offset,
         to: rpr.offsets.stream + walk.endOffset,
@@ -759,13 +775,13 @@ td.shared { color: var(--ink-soft); }
     const furthest = state.rows.reduce((max, r) => Math.max(max, r.chased.kind === "direct" ? 0 : r.chased.reach), 0);
     const furthestByte = ylkStreamStart + Math.ceil(ylk.bitAt[furthest] / 8);
     const ylkSections = [
-      { from: 0, to: ylk.sizes.header + ylk.sizes.directTable + ylk.sizes.lexicon, label: "header, direct terms, lexicon", color: "var(--good)" },
+      { from: 0, to: ylk.sizes.header + ylk.sizes.directTable + ylk.sizes.lexicon, label: "header, direct terms, lexicon", color: "var(--sym-word)" },
       { from: ylk.sizes.header + ylk.sizes.directTable + ylk.sizes.lexicon, to: ylkStreamStart - ylk.sizes.anchors, label: "first-occurrence pointers, code lengths", color: "var(--rule)" },
-      { from: ylkStreamStart - ylk.sizes.anchors, to: ylkStreamStart, label: "book table", color: "var(--hot)" },
+      { from: ylkStreamStart - ylk.sizes.anchors, to: ylkStreamStart, label: "book table", color: "var(--hot-fill)" },
       { from: ylkStreamStart, to: ylkTotal, label: "stream", color: "var(--dmg-2)" },
     ];
     const ylkSpans = [
-      { from: ylkStreamStart - ylk.sizes.anchors, to: ylkStreamStart, color: "var(--hot)", label: "book table read" },
+      { from: ylkStreamStart - ylk.sizes.anchors, to: ylkStreamStart, color: "var(--hot-fill)", label: "book table read" },
       {
         from: anchorByte,
         to: furthestByte,
@@ -785,9 +801,9 @@ td.shared { color: var(--ink-soft); }
     $("map").setAttribute("viewBox", `0 0 ${W} 210`);
 
     $("map-legend").innerHTML = [
-      ["var(--good)", "word list"],
+      ["var(--sym-word)", "word list"],
       ["var(--dmg-3)", "rules"],
-      ["var(--hot)", "book table"],
+      ["var(--hot-fill)", "book table"],
       ["var(--dmg-2)", "stream"],
       ["var(--pink)", "read for this verse"],
     ].map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join("");
