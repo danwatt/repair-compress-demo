@@ -1,7 +1,7 @@
 // Shared tab bar for the demo pages.
 //
 // The pages are hand-edited and self-contained, so the nav lives here rather
-// than seven times over: it injects the markup at the top of `.wrap` and marks
+// than eight times over: it injects the markup at the top of `.wrap` and marks
 // the current page from the URL. The look of `.tabs` is in design-system.css
 // with the rest of the system, so this file is markup only.
 //
@@ -30,6 +30,7 @@
   const PAGES = [
     { href: "demo.html", label: "RPR1", note: "compression lab" },
     { href: "demo-ylk1.html", label: "YLK1", note: "link chase" },
+    { href: "demo-ylk2.html", label: "YLK2", note: "links in ROM pages" },
     { href: "demo-verse.html", label: "Verse", note: "one verse, address by address" },
     { href: "demo-search.html", label: "Search", note: "one query, both codecs" },
     { href: "demo-reader.html", label: "Reader", note: "the curved LCD font" },

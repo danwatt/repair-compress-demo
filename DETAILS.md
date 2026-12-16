@@ -147,6 +147,63 @@ one and the partition wastes nothing. Bucketing is what makes the Huffman coder 
 holds 44,008 distinct delta values but only 21 distinct bit widths, and a bucket is a width split
 into four parts, because short gaps dominate inside an octave.
 
+### YLK2
+
+YLK2 (`ylk2-codec.ts`) keeps YLK1's chains and changes how a link is addressed. Its lexicon is its
+own (front-coded, Huffman-coded letters, no suffix table), so this block covers it too.
+
+```
+ENCODE(text):
+  verses  = parse(text)                   # KJV markers % @ # $, or one verse per line
+  phrases = merge the most frequent adjacent pair of non-search terms, 64 times
+            # never across a search word; a verse mark may end one (". ¶")
+  entries = for each verse:
+              a CHAPTER MARK if it opens a chapter, else a verse mark: a direct term,
+                which a phrase may join to the punctuation ending the verse before
+              each token: search word -> a linked slot; else a direct term or phrase
+  rows    = search words grouped case-insensitively; each row keeps its usual shape
+            # an occurrence spelled otherwise (not explained by a sentence start)
+            # uses a link symbol naming its shape: 4 variants x {LINK, END, SHORTCUT}
+  for each row's occurrences:  LINK -> next occurrence; last: END(row);
+                               every 1000th: SHORTCUT(row) -> next occurrence
+  chapter marks: CHAPTER -> the next chapter mark
+
+  # code tables: table 0 for a page's first entry, table 1 shared, and one more for
+  # each previous symbol whose own table saves more bits than it costs to store
+  # pages: pack entries into fixed pages, none crossing a page end; repeat until the
+  # entry sizes (which depend on page distances) and the layout agree
+  for each page:
+      write n, nLinked                    # w bits each, w = log2(page bytes) + 1
+      for each entry:
+          write code(symbol) from table[page start ? 0 : context(previous symbol)]
+          END or SHORTCUT: write row, raw in rowBits
+          LINK, SHORTCUT or CHAPTER:
+              d = target page - this page
+              write distance class of d (Huffman), then its extra bits
+              write the target's number among the linked entries on its page,
+                    truncated binary; on the same page, counted from this entry on
+  book table: per book, 3-byte code, chapter count, 24-bit id of its first entry
+  lexicon: rows front-coded in blocks of 16, letters Huffman coded, then the
+           usual shape (2 bits) and the first occurrence as (page, number)
+```
+
+```
+READ(id = page * 2^w + entry):
+  decode page(id) from its start          # the page cache is all the state there is
+  LINK: id = page(target page).linked[number]; repeat until END or SHORTCUT names a row
+
+FIND(book, chapter, verse):
+  id = book table[book].first
+  chapter - 1 times: id = the chapter mark's link
+  verse - 1 times: decode forward past the next entry ending in a verse mark
+```
+
+A link costs a little more than YLK1's delta, about 11.5 bits for the field against 11.2 for a
+delta counted in linked entries, and every page spends 20 bits on its header and leaves its last
+few bits unused. On the KJV that is about 22 KB over YLK1 with 128 order-1 tables. What it buys is
+that every address is a page: a reader decodes one page per hop, never a run of the stream from
+its start, which is the access a ROM of the time gave.
+
 ### What each one pays for
 
 | | RPR1 | YLK1 |
